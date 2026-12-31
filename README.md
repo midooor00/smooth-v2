@@ -14,6 +14,8 @@ This is a modified copy of [k1ri2o/smooth-v2](https://github.com/k1ri2o/smooth-v
 - Each account shows how old its numbers are once they are a minute old, for example **Last seen 19m ago**. The original waits for half an hour.
 - When Claude is listed, a **Refresh** button beside the gear opens [Claude's usage page](https://claude.ai/settings/usage) in your browser, where the numbers are live.
 
+These changes were written with [Claude](https://claude.ai), Anthropic's AI assistant.
+
 Updates still come from the original project. Installing one replaces this copy and removes these changes. To keep them, turn off **Settings → Privacy → Automatic updates**.
 
 ## Updating a running copy
