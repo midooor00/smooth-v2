@@ -267,6 +267,8 @@ fn plans(st: &State) -> impl Iterator<Item = &Plan> {
 const HEAD: f32 = 30.0;
 const LIMIT: f32 = 44.0;
 const LINE: f32 = 20.0;
+/// Where Claude shows the limits as they are right now.
+const CLAUDE_USAGE: &str = "https://claude.ai/settings/usage";
 /// The worst that is about to happen to an account.
 fn trouble(p: &Plan, now: i64) -> Option<String> {
     let soon = p.windows.iter().filter(|w| w.used < 99.5).filter_map(|w| Some((w.runs_out(now)?, w)));
@@ -285,9 +287,16 @@ fn limits(ui: &mut Ui, mut a: Rect) {
     let gear = rect(a.right() - 26.0, a.y - 3.0, 30.0, 30.0);
     let what = if st.cfg.ai.count == Count::Left { tr("what is left") } else { tr("what is used") };
     let w = ui.p.measure(tr("AI limits"), 15.0, 600) + 9.0;
-    ui.text(what, rect(a.x + w, a.y + 1.0, a.w - w - 30.0, 24.0), 12.5, 400, ui.c.faint);
+    // Only Claude itself knows the numbers of this moment, and we never sign in anywhere: its own page shows them.
+    let live = plans(st).any(|p| p.id == "claude");
+    let buttons = if live { 62.0 } else { 30.0 };
+    ui.text(what, rect(a.x + w, a.y + 1.0, a.w - w - buttons, 24.0), 12.5, 400, ui.c.faint);
     title(ui, &mut a, tr("AI limits"), "");
     ui.icon_button(gear, g::SETTINGS, tr("Settings"), Act::Open(What::Settings(Page::Ai)));
+    if live {
+        let label = format!("{} (claude.ai)", tr("Refresh"));
+        ui.icon_button(rect(gear.x - 32.0, gear.y, 30.0, 30.0), g::REFRESH, &label, Act::Url(CLAUDE_USAGE.into())).tip = Some(label.clone());
+    }
     a.cut_top(4.0);
     if plans(st).next().is_none() {
         let foot = a.cut_bottom(36.0);
@@ -311,7 +320,7 @@ fn plan(ui: &mut Ui, r: Rect, p: &Plan) {
         None => letter(ui.p, &c, &p.maker, icon),
     }
     h.cut_left(9.0);
-    if now - p.seen > 1800 {
+    if now - p.seen >= 60 {
         let old = tr("Last seen {} ago").replace("{}", &span(now - p.seen));
         let w = ui.p.measure(&old, 11.5, 400) + 4.0;
         ui.right(&old, h.cut_right(w), 11.5, 400, c.faint);
